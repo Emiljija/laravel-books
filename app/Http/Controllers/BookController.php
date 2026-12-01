@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreBookRequest;
-use App\Http\Requests\UpdateBookRequest;
 use App\Models\Book;
+use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
@@ -13,15 +12,23 @@ class BookController extends Controller
      */
     public function index()
     {
-        //
+        return Book::all();
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreBookRequest $request)
+    public function store(Request $request)
     {
-        //
+        $fields = $request->validate([
+            "title" => "required|max:255",
+            "author" => "required|max:255",
+            "released_at" => "required"
+        ]);
+
+        $book = Book::create($fields);
+
+        return $book;
     }
 
     /**
@@ -29,15 +36,23 @@ class BookController extends Controller
      */
     public function show(Book $book)
     {
-        //
+        return $book;
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateBookRequest $request, Book $book)
+    public function update(Request $request, Book $book)
     {
-        //
+         $fields = $request->validate([
+            "title" => "required|max:255",
+            "author" => "required|max:255",
+            "released_at" => "required"
+        ]);
+
+        $book->update($fields);
+
+        return $book;
     }
 
     /**
@@ -45,6 +60,8 @@ class BookController extends Controller
      */
     public function destroy(Book $book)
     {
-        //
+        $book->delete();
+
+        return ["message" => "The book was deleted!"];
     }
 }

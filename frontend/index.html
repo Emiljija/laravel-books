@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laravel API Form</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        form { max-width: 400px; display: flex; flex-direction: column; gap: 15px; }
+        label { display: flex; flex-direction: column; font-weight: bold; gap: 5px; }
+        input { padding: 8px; font-size: 14px; }
+        button { padding: 10px; background-color: #007BFF; color: white; border: none; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #0056b3; }
+        #message { margin-top: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h2>Add New Item</h2>
+    <form id="apiForm">
+        <label>
+            Title:
+            <input type="text" id="title" name="title" required>
+        </label>
+        
+        <label>
+            Author:
+            <input type="text" id="author" name="author" required>
+        </label>
+        
+        <label>
+            Released At:
+            <input type="date" id="released_at" name="released_at" required>
+        </label>
+        
+        <button type="submit">Submit</button>
+    </form>
+
+    <div id="message"></div>
+
+    <script>
+        const form = document.getElementById('apiForm');
+        const messageDiv = document.getElementById('message');
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const formData = {
+                title: document.getElementById('title').value,
+                author: document.getElementById('author').value,
+                released_at: document.getElementById('released_at').value
+            };
+
+            try {
+                const response = await fetch('http://localhost:8000/api', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    messageDiv.style.color = 'green';
+                    messageDiv.textContent = 'Successfully submitted!';
+                    form.reset();
+                } else {
+                    messageDiv.style.color = 'red';
+                    messageDiv.textContent = 'Error: ' + (result.message || JSON.stringify(result));
+                }
+            } catch (error) {
+                messageDiv.style.color = 'red';
+                messageDiv.textContent = 'Network error: ' + error.message;
+            }
+        });
+    </script>
+
+</body>
+</html>
